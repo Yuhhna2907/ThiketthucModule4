@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh sách khuyến mãi</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --dark-blue: #0A192F;
+            --mint-green: #64FFDA;
+            --mint-hover: #4CD1AC;
+            --white: #FFFFFF;
+            --bg-color: #F8F9FA;
+            --text-main: #333333;
+            --border-color: #E2E8F0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            padding: 40px 20px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--dark-blue);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin: 0;
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Glassmorphism / Modern Card */
+        .glass-card {
+            background: var(--white);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Premium Buttons */
+        .btn-neo {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(10, 25, 47, 0.2);
+        }
+
+        .btn-neo:hover {
+            background-color: var(--mint-green);
+            color: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(100, 255, 218, 0.3);
+        }
+
+        .btn-search {
+            background-color: var(--mint-green);
+            color: var(--dark-blue);
+            border: none;
+            font-weight: 600;
+            border-radius: 6px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-search:hover {
+            background-color: var(--mint-hover);
+            color: var(--dark-blue);
+        }
+
+        /* Search Form */
+        .search-form {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-input {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.3);
+            border-color: var(--mint-green);
+            outline: none;
+        }
+
+        /* Clean Table */
+        .table {
+            margin-top: 10px;
+            --bs-table-bg: transparent;
+        }
+        
+        .table thead th {
+            background-color: #F1F5F9;
+            color: var(--dark-blue);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            padding: 15px 10px;
+            border-bottom: none;
+        }
+
+        .table tbody td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 10px;
+            vertical-align: middle;
+            color: #475569;
+        }
+
+        .table tbody tr:hover td {
+            background-color: #F8FAFC;
+        }
+
+        /* Actions */
+        .action-link {
+            color: var(--dark-blue);
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 15px;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-link:hover {
+            color: var(--mint-hover);
+        }
+
+        .action-delete {
+            color: #EF4444;
+        }
+        
+        .action-delete:hover {
+            color: #DC2626;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-wrapper">
+    <div class="header-section">
+        <h1>Quản lý Khuyến mãi</h1>
+        <a th:href="@{/promotions/create}" class="btn btn-neo">+ Thêm mới</a>
+    </div>
+
+    <div class="search-form">
+        <form class="row g-3 align-items-end" th:action="@{/promotions}" method="get">
+            <div class="col-md-3">
+                <label class="form-label text-muted small fw-bold mb-1">Mức giảm giá</label>
+                <input type="number" step="0.01" class="form-control search-input w-100" name="discountAmount" placeholder="Nhập số tiền..." th:value="${discountAmount}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted small fw-bold mb-1">Từ ngày</label>
+                <input type="date" class="form-control search-input w-100" name="startDate" th:value="${startDate}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label text-muted small fw-bold mb-1">Đến ngày</label>
+                <input type="date" class="form-control search-input w-100" name="endDate" th:value="${endDate}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-search w-100">TÌM KIẾM</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card">
+        <div th:if="${successMessage}" class="alert alert-success mt-3" role="alert" th:text="${successMessage}"></div>
+
+        <table class="table table-hover" style="table-layout: fixed; width: 100%; word-wrap: break-word;">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">Tiêu đề</th>
+                    <th class="text-center" style="width: 12%;">Thời gian bắt đầu</th>
+                    <th class="text-center" style="width: 12%;">Thời gian kết thúc</th>
+                    <th class="text-end" style="width: 15%;">Mức giảm giá</th>
+                    <th style="width: 31%;">Chi Tiết</th>
+                    <th class="text-center" style="width: 5%;">Sửa</th>
+                    <th class="text-center" style="width: 5%;">Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="promo : ${promotions}">
+                    <td class="fw-bold" th:text="${promo.title}">Khuyến mãi Tết</td>
+                    <td class="text-center" th:text="${promo.startDate}">2025-01-01</td>
+                    <td class="text-center" th:text="${promo.endDate}">2025-01-10</td>
+                    <td class="text-end fw-semibold text-danger" th:text="${#numbers.formatDecimal(promo.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">50,000 VNĐ</td>
+                    <td th:text="${promo.details}">Giảm giá chương trình</td>
+                    <td class="text-center">
+                        <a th:href="@{/promotions/edit/{id}(id=${promo.id})}" class="action-link" title="Sửa">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-link action-link action-delete p-0 m-0 border-0" title="Xóa"
+                                onclick="openDeleteModal(this)"
+                                th:data-id="${promo.id}"
+                                th:data-title="${promo.title}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${promotions.empty}">
+                    <td colspan="7" class="text-center py-5" style="color: #666;">Chưa có dữ liệu khuyến mãi.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <nav th:if="${promotions.totalPages > 1}" aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${promotions.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/promotions(page=${promotions.number - 1}, discountAmount=${discountAmount}, startDate=${startDate}, endDate=${endDate})}">Trước</a>
+                </li>
+                
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, promotions.totalPages - 1)}" 
+                    th:classappend="${promotions.number == i} ? 'active'">
+                    <a class="page-link" th:href="@{/promotions(page=${i}, discountAmount=${discountAmount}, startDate=${startDate}, endDate=${endDate})}" th:text="${i + 1}">1</a>
+                </li>
+                
+                <li class="page-item" th:classappend="${promotions.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/promotions(page=${promotions.number + 1}, discountAmount=${discountAmount}, startDate=${startDate}, endDate=${endDate})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.15);">
+            <div class="modal-header" style="background-color: #0A192F; border: none; padding: 20px 25px;">
+                <h5 class="modal-title" id="deleteModalLabel" style="color: #fff; font-weight: 600;">
+                    <i class="bi bi-exclamation-triangle-fill me-2" style="color: #EF4444;"></i>Xác nhận xóa
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 30px 25px; font-size: 1rem; color: #334155;">
+                Bạn có muốn xóa Chương trình khuyến mãi <strong id="deletePromoTitle" style="color: #0A192F;"></strong> ?
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #E2E8F0; padding: 15px 25px;">
+                <button type="button" class="btn" data-bs-dismiss="modal"
+                        style="background: #F1F5F9; color: #64748B; font-weight: 600; border: none; border-radius: 6px; padding: 10px 25px;">
+                    Không
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    <button type="submit" class="btn"
+                            style="background: #EF4444; color: #fff; font-weight: 600; border: none; border-radius: 6px; padding: 10px 25px; box-shadow: 0 4px 6px rgba(239,68,68,0.3);">
+                        <i class="bi bi-trash me-1"></i>Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function openDeleteModal(button) {
+        var promoId = button.getAttribute('data-id');
+        var promoTitle = button.getAttribute('data-title');
+        document.getElementById('deletePromoTitle').textContent = promoTitle;
+        document.getElementById('deleteForm').action = '/promotions/delete/' + promoId;
+        var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+</script>
+</body>
+</html>
